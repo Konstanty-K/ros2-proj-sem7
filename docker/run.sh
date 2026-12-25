@@ -27,7 +27,7 @@ docker run -it --rm \
     -e DISPLAY="$DISPLAY" \
     -e QT_X11_NO_MITSHM=1 \
     -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
-    -v "$REPO_ROOT":/ros2_ws/src/project_repo:rw \
+    -v "$REPO_ROOT":/ros2_ws/src/src:rw \
     $CAMERA_ARGS \
     $GPU_ARGS \
     "$IMAGE_NAME"
