@@ -1,6 +1,6 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -20,10 +20,17 @@ def generate_launch_description():
         default_value='0.2',
         description='Prędkość liniowa robota [m/s]'
     )
+    use_aruco_arg = DeclareLaunchArgument(
+        'use_aruco',
+        default_value='true',
+        description='true = sterowanie markerem ArUco, false = sterowanie kliknięciem myszy'
+    )
 
     # Obiekty odczytujące wartości tych argumentów w momencie startu
     use_sim = LaunchConfiguration('use_sim')
     linear_speed = LaunchConfiguration('linear_speed')
+    use_aruco = LaunchConfiguration('use_aruco')
+
 
     # 2. Podpięcie gotowego launcha Gazebo (uruchamiane tylko gdy use_sim == true)
     gazebo_sim = IncludeLaunchDescription(
@@ -43,6 +50,12 @@ def generate_launch_description():
         executable='usb_cam_node_exe',
         name='usb_cam',
         output='screen',
+        parameters=[{
+            'pixel_format': 'mjpeg2rgb',
+            'image_width': 640,
+            'image_height': 480,
+            'framerate': 30.0,
+        }]
     )
 
     # 4. Twój node sterujący (odpowiednik: ros2 run tb3_vision_control vision_controller)
@@ -51,6 +64,18 @@ def generate_launch_description():
         executable='vision_controller',
         name='vision_controller',
         output='screen',
+        condition=UnlessCondition(use_aruco),
+        parameters=[{
+            'linear_speed': ParameterValue(linear_speed, value_type=float),
+        }],
+    )
+
+    aruco_controller_node = Node(
+        package='tb3_vision_control',
+        executable='aruco_controller',
+        name='aruco_controller',
+        output='screen',
+        condition=IfCondition(use_aruco),
         parameters=[{
             'linear_speed': ParameterValue(linear_speed, value_type=float),
         }],
@@ -59,7 +84,9 @@ def generate_launch_description():
     return LaunchDescription([
         use_sim_arg,
         linear_speed_arg,
+        use_aruco_arg,
         gazebo_sim,
         usb_cam_node,
         vision_controller_node,
+        aruco_controller_node,
     ])

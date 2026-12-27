@@ -28,7 +28,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'vision_controller = tb3_vision_control.vision_controller:main'
+            'vision_controller = tb3_vision_control.vision_controller:main',
+            'aruco_controller = tb3_vision_control.aruco_controller:main',
         ],
     },
 )
