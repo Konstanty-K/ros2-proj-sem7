@@ -1,0 +1,8 @@
+.git
+docs
+README.md
+**/__pycache__
+**/*.pyc
+.codex
+.aws
+.agents

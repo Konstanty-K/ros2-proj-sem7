@@ -19,8 +19,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Katalog roboczy dla naszego workspace'u ROS 2
 WORKDIR /ros2_ws
 
-# Automatyczne ładowanie underlay (ROS Jazzy) i overlay (naszej paczki, gdy już powstanie)
-RUN echo "source /opt/ros/jazzy/setup.bash" >> /root/.bashrc && \
-    echo "[ -f /ros2_ws/install/setup.bash ] && source /ros2_ws/install/setup.bash" >> /root/.bashrc
+COPY ros2_ws/src /ros2_ws/src
 
-CMD ["bash"]
+RUN bash -lc "source /opt/ros/jazzy/setup.bash && colcon build --packages-select tb3_vision_control"
+
+COPY docker/entrypoint.sh /ros_entrypoint.sh
+RUN chmod +x /ros_entrypoint.sh
+
+ENTRYPOINT ["/ros_entrypoint.sh"]
+CMD ["ros2", "launch", "tb3_vision_control", "vision_teleop.launch.py"]
